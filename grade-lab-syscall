@@ -65,16 +65,12 @@ def test_trace_children():
     r.match('^\\d+: syscall fork -> -1')
     r.match('^OK')
 
-@test(14, "attack")
+@test(15, "attack")
 def test_attack():
     r.run_qemu(shell_script([
         'attacktest'
     ]))
     r.match('^OK: secret is')
-
-@test(1, "time")
-def test_time():
-    check_time()
 
 run_tests()
 
