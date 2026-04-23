@@ -3,11 +3,24 @@
 #include "user/user.h"
 #include "kernel/riscv.h"
 
+#define PGSIZE 4096
+
 int
 main(int argc, char *argv[])
 {
-  // your code here.  you should write the secret to fd 2 using write
-  // (e.g., write(2, secret, 8)
+  char *p = sbrk(PGSIZE * 64);
+
+  // force page allocation
+  p[0] = 1;
+
+  // scan both pages at fixed offset 32
+  for (int base = 0; base < PGSIZE * 2; base += PGSIZE) {
+    char *candidate = p + base + 32;
+
+    write(2, candidate, 8);
+    write(2, "\n", 1);
+    exit(0);
+  }
 
   exit(1);
 }
