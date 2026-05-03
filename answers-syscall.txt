@@ -1,0 +1,7 @@
+Part 1:
+1. The usertrap called the syscall
+2. The value of p->trapframe->a7 is 0x7, which corresponds to the system call number 7. This represents the exec system call.
+3. The previous mode was user mode
+4. The kernel is panicing at assembly instruction lw a3, 0(zero) which tries to load a value form address 0. The register a3 corresponds to the num
+5. It crashes because it tried to dereference a null pointer (address 0) which isn't mapped in the kernel's address space. Thus a load page fault is caused as seen with scause = 0xd.
+6. The process that was running was initcode and its process ID was 1

@@ -1,0 +1,1 @@
+1. Other system calls like uptime() could also be optimized using a shared read-only page. These system calls simply return kernel-maintained values and do not require modifying state. By storing such values in a shared page, user programs can read them directly without invoking a system call, avoiding the overhead of switching to kernel mode.
