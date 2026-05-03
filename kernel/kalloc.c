@@ -9,6 +9,12 @@
 #include "riscv.h"
 #include "defs.h"
 
+#define NSUPER 4   // small number is fine
+#define SUPERPGSIZE (2 * 1024 * 1024)
+
+static char *supermem[NSUPER];
+static int superused[NSUPER];
+
 void freerange(void *pa_start, void *pa_end);
 
 extern char end[]; // first address after kernel.
@@ -28,6 +34,10 @@ kinit()
 {
   initlock(&kmem.lock, "kmem");
   freerange(end, (void*)PHYSTOP);
+  for(int i = 0; i < NSUPER; i++){
+  supermem[i] = kalloc();  // TEMP placeholder (we'll fix alignment below)
+  superused[i] = 0;
+}
 }
 
 void
@@ -79,4 +89,28 @@ kalloc(void)
   if(r)
     memset((char*)r, 5, PGSIZE); // fill with junk
   return (void*)r;
+}
+
+void*
+superalloc(void)
+{
+  for(int i = 0; i < NSUPER; i++){
+    if(!superused[i]){
+      superused[i] = 1;
+      return supermem[i];
+    }
+  }
+  return 0;
+}
+
+void
+superfree(void *pa)
+{
+  for(int i = 0; i < NSUPER; i++){
+    if(supermem[i] == pa){
+      superused[i] = 0;
+      return;
+    }
+  }
+  panic("superfree");
 }
