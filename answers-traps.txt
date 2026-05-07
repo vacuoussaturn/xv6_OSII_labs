@@ -1,0 +1,10 @@
+1. In main's call to printf, the a2 register is seen storing the value 13, with a1 holding 12 and a0 holding 0x1. According to ABI
+or calling convention, this means that function arguments are passed using registers a0 through a7.
+2. There are no actual calls to f or g in the assembly for main. The compiler optimized the code by evaluating f(8)+1 at compile
+time and directly loading 12 into a1. Inside f, g was inlined, so there is no jal instruction calling g.
+3. printf is located at address 0x6fe.
+4. The answer is "He110 World".
+5. To still get rld\0, i needs to be equal to 0x726c6400. 57616 doesn't need to changes as %x prints the numeric value itself,
+not the memory byte ordering.
+6. y is most likely just going to give a garbage value as the format string expects two arguements but in this case only got one.
+So it will read whatever random bits happen to be in the next argument register/stack location.
