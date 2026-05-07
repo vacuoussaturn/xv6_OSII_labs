@@ -124,6 +124,13 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  
+  // Alarm fields
+  p->alarmticks = 0;
+  p->ticksleft = 0;
+  p->alarmhandler = 0;
+  p->inalarm = 0;
+  p->lastalarmtick = 0;
 
   // Allocate a trapframe page.
   if((p->trapframe = (struct trapframe *)kalloc()) == 0){

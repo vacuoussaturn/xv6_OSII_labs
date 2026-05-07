@@ -67,6 +67,20 @@ usertrap(void)
     syscall();
   } else if((which_dev = devintr()) != 0){
     // ok
+
+    if(which_dev == 2){
+      struct proc *p = myproc();
+
+      if(p->alarmticks > 0 && p->alarmhandler != 0){
+
+        if((ticks - p->lastalarmtick) >= p->alarmticks && p->inalarm == 0){
+	  p->lastalarmtick = ticks;
+	  p->inalarm = 1;
+	  p->saved_epc = p->trapframe->epc;
+          p->trapframe->epc = p->alarmhandler;
+        }
+      }
+    }
   } else {
     printf("usertrap(): unexpected scause 0x%lx pid=%d\n", r_scause(), p->pid);
     printf("            sepc=0x%lx stval=0x%lx\n", r_sepc(), r_stval());

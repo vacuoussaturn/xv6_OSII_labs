@@ -92,3 +92,34 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_sigalarm(void)
+{
+  int ticks;
+  uint64 handler;
+
+  argint(0, &ticks);
+  argaddr(1, &handler);
+
+  struct proc *p = myproc();
+
+  p->alarmticks = ticks;
+  p->ticksleft = ticks;
+  p->alarmhandler = handler;
+
+  return 0;
+}
+
+uint64
+sys_sigreturn(void)
+{
+  struct proc *p = myproc();
+
+  // restore saved state
+  p->trapframe->epc = p->saved_epc;
+
+  p->inalarm = 0;
+
+  return 0;
+}

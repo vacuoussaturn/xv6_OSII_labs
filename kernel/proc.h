@@ -92,6 +92,14 @@ struct proc {
   int xstate;                  // Exit status to be returned to parent's wait
   int pid;                     // Process ID
 
+  int alarmticks;
+  int ticksleft;
+  struct trapframe *alarm_trapframe;
+  int inalarm;
+  int lastalarmtick;
+  uint64 alarmhandler;
+  uint64 saved_epc;
+
   // wait_lock must be held when using this:
   struct proc *parent;         // Parent process
 
